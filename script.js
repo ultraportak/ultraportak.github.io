@@ -1,11 +1,11 @@
 const USER = "ultraportak";
 const REPO = "ultraportak.github.io";
 const EMAIL = "ultraportak@gmail.com";
-const P_KEY = "up_pass_v3";
-const T_KEY = "up_tok_v3";
+const P_KEY = "up_pass_v4";
+const T_KEY = "up_tok_v4";
 
-const API_BASE = ["https://", "https://github.com"].join("");
-const RAW_BASE = ["https://", "https://githubusercontent.com"].join("");
+const API_BASE = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbQ==");
+const RAW_BASE = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29t");
 
 let apps = [];
 let cat = "All";
@@ -40,7 +40,7 @@ $("setupForm").onsubmit = async (e) => {
     const res = await fetch(API_BASE + "/user", {
       headers: { Authorization: "token " + tok }
     });
-    if (!res.ok) throw new Error("Invalid Token! Check your ghp_... code.");
+    if (!res.ok) throw new Error("Invalid Token! Please paste correct ghp_... token.");
     const data = await res.json();
     if (data.login.toLowerCase() !== USER) {
       throw new Error("Access Denied! Token is not for ultraportak.");
