@@ -67,7 +67,7 @@
     </div>
   </footer>
 
-  <!-- Secret Admin Login / Password Setup Modal -->
+  <!-- Secret Admin Modal -->
   <div id="authModal" class="modal">
     <div class="modal-card">
       <div class="modal-head">
@@ -75,29 +75,31 @@
         <button type="button" id="closeAuthModal" class="close-btn">&times;</button>
       </div>
 
+      <!-- Setup / Reset Form (Verifies real GitHub owner token before saving) -->
       <form id="setupForm" style="display:none;">
         <label>Authorized Admin Email</label>
         <input type="email" value="ultraportak@gmail.com" readonly />
 
-        <label>Create New Admin Password *</label>
+        <label>Create Admin Password *</label>
         <input type="password" id="newPassword" placeholder="Set your secret password" required />
 
-        <label>GitHub Token (ghp_...) *</label>
-        <input type="password" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx" required />
+        <label>Your GitHub Token (ghp_...) *</label>
+        <input type="password" id="githubTokenInput" placeholder="Paste real ghp_... token" required />
 
-        <button type="submit" class="btn-neon full-btn">Save Password &amp; Open Panel</button>
-        <button type="button" id="emailBackupBtn" class="forgot-link">Send Password &amp; Token Backup to ultraportak@gmail.com</button>
+        <button type="submit" id="verifySetupBtn" class="btn-neon full-btn">Verify Token &amp; Save</button>
+        <button type="button" id="emailBackupBtn" class="forgot-link">Send Password &amp; Token to ultraportak@gmail.com</button>
       </form>
 
+      <!-- Login Form -->
       <form id="loginForm">
         <label>Authorized Admin Email</label>
         <input type="email" value="ultraportak@gmail.com" readonly />
 
-        <label>Enter Password *</label>
+        <label>Enter Admin Password *</label>
         <input type="password" id="loginPassword" placeholder="Enter your password" required />
 
         <button type="submit" class="btn-neon full-btn">Unlock Admin Panel</button>
-        <button type="button" id="forgotPassBtn" class="forgot-link">Forgot Password? Reset via ultraportak@gmail.com</button>
+        <button type="button" id="forgotPassBtn" class="forgot-link">Forgot Password? Reset with GitHub Token</button>
       </form>
       <p id="authMsg" class="status-msg"></p>
     </div>
