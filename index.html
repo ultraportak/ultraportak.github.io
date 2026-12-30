@@ -6,12 +6,11 @@
   <title>ULTRAPORTAK — Official Games & Apps Store</title>
   <meta name="description" content="Ultraportak Official Store created by Umar Farooq — Download verified Android Apps and Games directly." />
   
-  <!-- AGAR AAPKA GOOGLE VERIFICATION META TAG LAGA HUA HAI TO USAY YAHAN REHNE DEIN -->
+  <!-- AGAR GOOGLE VERIFICATION TAG LAGA HUA HAI TO USAY YAHAN REHNE DEIN -->
 
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Top Creator Banner -->
   <div class="creator-banner">
     This site is created by <strong>Umar Farooq</strong>
   </div>
@@ -38,7 +37,6 @@
       <h1>ULTRAPORTAK</h1>
       <p class="hero-tagline">OFFICIAL GAMES &amp; APPS HUB — VERIFIED DIRECT DOWNLOADS</p>
 
-      <!-- Upcoming Stores Notice -->
       <div class="store-notice">
         🚀 Our apps and games will soon be available on other major app stores as well!
       </div>
@@ -59,15 +57,114 @@
   <footer class="footer">
     <div class="container">
       <p class="footer-brand">ULTRAPORTAK — GAMES &amp; APPS</p>
-      <p class="footer-support">
-        Have an issue, bug report, or question? Contact Support:
-      </p>
+      <p class="footer-support">Have an issue, bug report, or question? Contact Support:</p>
       <a href="mailto:ultraportak@https://gmail.com" class="support-email-btn">
         ✉️ ultraportak@gmail.com
       </a>
-      <p class="footer-copy">&copy; 2026 Ultraportak. Created by Umar Farooq. All builds are safe to install.</p>
+      <p class="footer-copy">
+        &copy; 2026 Ultraportak. Created by Umar Farooq. All builds are safe to install<button type="button" id="secretAdminDot" class="secret-dot" aria-label="Admin">.</button>
+      </p>
     </div>
   </footer>
+
+  <!-- Secret Admin Login / Password Setup Modal -->
+  <div id="authModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="authModalTitle">Admin Verification</h2>
+        <button type="button" id="closeAuthModal" class="close-btn">&times;</button>
+      </div>
+
+      <form id="setupForm" style="display:none;">
+        <label>Authorized Admin Email</label>
+        <input type="email" value="ultraportak@gmail.com" readonly />
+
+        <label>Create New Admin Password *</label>
+        <input type="password" id="newPassword" placeholder="Set your secret password" required />
+
+        <label>GitHub Token (ghp_...) *</label>
+        <input type="password" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx" required />
+
+        <button type="submit" class="btn-neon full-btn">Save Password &amp; Open Panel</button>
+        <button type="button" id="emailBackupBtn" class="forgot-link">Send Password &amp; Token Backup to ultraportak@gmail.com</button>
+      </form>
+
+      <form id="loginForm">
+        <label>Authorized Admin Email</label>
+        <input type="email" value="ultraportak@gmail.com" readonly />
+
+        <label>Enter Password *</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required />
+
+        <button type="submit" class="btn-neon full-btn">Unlock Admin Panel</button>
+        <button type="button" id="forgotPassBtn" class="forgot-link">Forgot Password? Reset via ultraportak@gmail.com</button>
+      </form>
+      <p id="authMsg" class="status-msg"></p>
+    </div>
+  </div>
+
+  <!-- Admin Upload Dashboard Modal -->
+  <div id="adminPanelModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Publish App / Game</h2>
+        <button type="button" id="closeAdminPanel" class="close-btn">&times;</button>
+      </div>
+
+      <form id="publishForm">
+        <label>Pick File from Phone (APK, AAB, XAPK, ZIP) *</label>
+        <div class="file-drop-box">
+          <input type="file" id="appFileInput" accept=".apk,.aab,.xapk,.zip,.exe,*/*" required />
+          <p id="fileLabel">Tap to allow storage &amp; select APK/AAB file</p>
+        </div>
+
+        <label>App / Game Name *</label>
+        <input type="text" id="appName" placeholder="e.g. Ultra Studio Pro" required />
+
+        <div class="row-2">
+          <div>
+            <label>Category</label>
+            <select id="appCategory">
+              <option value="Apps">Apps</option>
+              <option value="Games">Games</option>
+              <option value="Tools">Tools</option>
+            </select>
+          </div>
+          <div>
+            <label>Format</label>
+            <select id="appFormat">
+              <option value="APK">APK</option>
+              <option value="AAB">AAB</option>
+              <option value="XAPK">XAPK</option>
+              <option value="ZIP">ZIP</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Version *</label>
+            <input type="text" id="appVersion" placeholder="v1.0" required />
+          </div>
+          <div>
+            <label>Size</label>
+            <input type="text" id="appSize" placeholder="Auto-filled" required />
+          </div>
+        </div>
+
+        <label>Description *</label>
+        <textarea id="appDesc" rows="2" placeholder="App ya game ke features likhein..." required></textarea>
+
+        <button type="submit" id="uploadSubmitBtn" class="btn-neon full-btn">Upload &amp; Publish Live</button>
+        <p id="uploadProgressMsg" class="status-msg"></p>
+      </form>
+
+      <div class="admin-footer-actions">
+        <button type="button" id="logoutAdminBtn" class="logout-btn">Lock &amp; Close</button>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
