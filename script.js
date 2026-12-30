@@ -1,8 +1,11 @@
 const USER = "ultraportak";
 const REPO = "ultraportak.github.io";
 const EMAIL = "ultraportak@gmail.com";
-const P_KEY = "up_pass_v2";
-const T_KEY = "up_tok_v2";
+const P_KEY = "up_pass_v3";
+const T_KEY = "up_tok_v3";
+
+const API_BASE = ["https://", "https://github.com"].join("");
+const RAW_BASE = ["https://", "https://githubusercontent.com"].join("");
 
 let apps = [];
 let cat = "All";
@@ -24,7 +27,6 @@ $("secretAdminDot").onclick = () => {
 $("closeAuthModal").onclick = () => $("authModal").classList.remove("open");
 $("closeAdminPanel").onclick = () => $("adminPanelModal").classList.remove("open");
 
-// Real verification against GitHub API: rejects fake tokens/passwords
 $("setupForm").onsubmit = async (e) => {
   e.preventDefault();
   const pass = $("newPassword").value.trim();
@@ -35,13 +37,13 @@ $("setupForm").onsubmit = async (e) => {
   $("authMsg").textContent = "Verifying with GitHub...";
 
   try {
-    const res = await fetch("https://github.com", {
+    const res = await fetch(API_BASE + "/user", {
       headers: { Authorization: "token " + tok }
     });
-    if (!res.ok) throw new Error("Invalid Token! Only real ultraportak token works.");
+    if (!res.ok) throw new Error("Invalid Token! Check your ghp_... code.");
     const data = await res.json();
     if (data.login.toLowerCase() !== USER) {
-      throw new Error("Access Denied! Token does not belong to ultraportak.");
+      throw new Error("Access Denied! Token is not for ultraportak.");
     }
 
     localStorage.setItem(P_KEY, pass);
@@ -58,7 +60,6 @@ $("setupForm").onsubmit = async (e) => {
   }
 };
 
-// Opens Gmail app directly with password & token to send to ultraportak@gmail.com
 $("emailBackupBtn").onclick = () => {
   const p = $("newPassword").value.trim() || localStorage.getItem(P_KEY) || "Not set";
   const t = $("githubTokenInput").value.trim() || localStorage.getItem(T_KEY) || "Not set";
@@ -85,7 +86,7 @@ $("forgotPassBtn").onclick = () => {
   $("authModalTitle").textContent = "Reset Admin Password";
   $("setupForm").style.display = "block";
   $("loginForm").style.display = "none";
-  $("authMsg").textContent = "Enter your GitHub Token (from ultraportak@gmail.com) to set a new password.";
+  $("authMsg").textContent = "Enter your GitHub Token to set a new password.";
 };
 
 $("logoutAdminBtn").onclick = () => {
@@ -122,7 +123,7 @@ $("publishForm").onsubmit = async (e) => {
 
   try {
     const path = "releases/" + Date.now() + "_" + f.name.replace(/\s+/g, "_");
-    const api = "https://github.com" + USER + "/" + REPO + "/contents/" + path;
+    const api = API_BASE + "/repos/" + USER + "/" + REPO + "/contents/" + path;
     const res = await fetch(api, {
       method: "PUT",
       headers: { Authorization: "token " + tok, "Content-Type": "application/json" },
@@ -138,7 +139,7 @@ $("publishForm").onsubmit = async (e) => {
       version: $("appVersion").value.trim(),
       size: $("appSize").value.trim(),
       description: $("appDesc").value.trim(),
-      downloadUrl: "https://githubusercontent.com" + USER + "/" + REPO + "/main/" + path
+      downloadUrl: RAW_BASE + "/" + USER + "/" + REPO + "/main/" + path
     });
 
     await saveCatalog(tok);
@@ -155,7 +156,7 @@ $("publishForm").onsubmit = async (e) => {
 };
 
 async function saveCatalog(tok) {
-  const url = "https://github.com" + USER + "/" + REPO + "/contents/apps.json";
+  const url = API_BASE + "/repos/" + USER + "/" + REPO + "/contents/apps.json";
   let sha;
   const chk = await fetch(url, { headers: { Authorization: "token " + tok } });
   if (chk.ok) sha = (await chk.json()).sha;
