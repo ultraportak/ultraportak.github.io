@@ -1,12 +1,173 @@
-const APPS_DATABASE = [
-  {
-    name: "Ultra Studio Pro",
-    icon: "", // Agar app ka alag icon ho to "studio.png" likhein, warna khali rehne dein
-    category: "Apps", // "Apps", "Games", ya "Tools"
-    format: "APK", // "APK", "AAB", "XAPK", "ZIP"
-    version: "v1.0",
-    size: "22 MB",
-    downloadUrl: "YAHAN_APNA_DOWNLOAD_LINK_PASTE_KAREIN",
-    description: "App ke features yahan likhein."
+const USER = "ultraportak";
+const REPO = "ultraportak.github.io";
+const EMAIL = "ultraportak@gmail.com";
+const P_KEY = "up_pass";
+const T_KEY = "up_tok";
+
+let apps = [];
+let cat = "All";
+let q = "";
+let unlocked = false;
+
+const $ = (id) => document.getElementById(id);
+
+$("secretAdminDot").onclick = () => {
+  if (unlocked) return $("adminPanelModal").classList.add("open");
+  $("authMsg").textContent = "";
+  const hasSetup = localStorage.getItem(P_KEY) && localStorage.getItem(T_KEY);
+  $("authModalTitle").textContent = hasSetup ? "Admin Login" : "Create Admin Password";
+  $("setupForm").style.display = hasSetup ? "none" : "block";
+  $("loginForm").style.display = hasSetup ? "block" : "none";
+  $("authModal").classList.add("open");
+};
+
+$("closeAuthModal").onclick = () => $("authModal").classList.remove("open");
+$("closeAdminPanel").onclick = () => $("adminPanelModal").classList.remove("open");
+
+$("setupForm").onsubmit = (e) => {
+  e.preventDefault();
+  localStorage.setItem(P_KEY, $("newPassword").value.trim());
+  localStorage.setItem(T_KEY, $("githubTokenInput").value.trim());
+  unlocked = true;
+  $("authModal").classList.remove("open");
+  $("adminPanelModal").classList.add("open");
+  render();
+};
+
+$("emailBackupBtn").onclick = () => {
+  const p = $("newPassword").value.trim() || localStorage.getItem(P_KEY) || "";
+  const t = $("githubTokenInput").value.trim() || localStorage.getItem(T_KEY) || "";
+  const txt = encodeURIComponent("Ultraportak Backup\nPassword: " + p + "\nToken: " + t);
+  location.href = "mailto:" + EMAIL + "?subject=Ultraportak%20Backup&body=" + txt;
+};
+
+$("loginForm").onsubmit = (e) => {
+  e.preventDefault();
+  if ($("loginPassword").value === localStorage.getItem(P_KEY)) {
+    unlocked = true;
+    $("loginPassword").value = "";
+    $("authModal").classList.remove("open");
+    $("adminPanelModal").classList.add("open");
+    render();
+  } else {
+    $("authMsg").textContent = "Wrong password! Use Forgot Password.";
   }
-];
+};
+
+$("forgotPassBtn").onclick = () => {
+  $("authModalTitle").textContent = "Reset Admin Password";
+  $("setupForm").style.display = "block";
+  $("loginForm").style.display = "none";
+};
+
+$("logoutAdminBtn").onclick = () => {
+  unlocked = false;
+  $("adminPanelModal").classList.remove("open");
+  render();
+};
+
+$("appFileInput").onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const mb = (f.size / 1048576).toFixed(1) + " MB";
+  $("appSize").value = mb;
+  $("fileLabel").textContent = f.name + " (" + mb + ")";
+  const ext = f.name.split(".").pop().toUpperCase();
+  $("appFormat").value = ["APK", "AAB", "XAPK", "ZIP"].includes(ext) ? ext : "OTHER";
+};
+
+const toB64 = (f) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(",")[1]);
+  r.onerror = rej;
+  r.readAsDataURL(f);
+});
+
+$("publishForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const tok = localStorage.getItem(T_KEY);
+  const f = $("appFileInput").files[0];
+  if (!tok || !f) return;
+
+  $("uploadSubmitBtn").disabled = true;
+  $("uploadProgressMsg").textContent = "Uploading to server...";
+
+  try {
+    const path = "releases/" + Date.now() + "_" + f.name.replace(/\s+/g, "_");
+    const api = "https://github.com" + USER + "/" + REPO + "/contents/" + path;
+    const res = await fetch(api, {
+      method: "PUT",
+      headers: { Authorization: "token " + tok, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Add " + f.name, content: await toB64(f) })
+    });
+    if (!res.ok) throw new Error("Upload error! Check token or file size (max 25MB).");
+
+    apps.unshift({
+      id: Date.now(),
+      name: $("appName").value.trim(),
+      category: $("appCategory").value,
+      format: $("appFormat").value,
+      version: $("appVersion").value.trim(),
+      size: $("appSize").value.trim(),
+      description: $("appDesc").value.trim(),
+      downloadUrl: "https://githubusercontent.com" + USER + "/" + REPO + "/main/" + path
+    });
+
+    await saveCatalog(tok);
+    $("uploadProgressMsg").textContent = "Published!";
+    $("publishForm").reset();
+    $("fileLabel").textContent = "Tap to select APK/AAB file";
+    render();
+    setTimeout(() => { $("uploadProgressMsg").textContent = ""; $("adminPanelModal").classList.remove("open"); }, 1000);
+  } catch (err) {
+    $("uploadProgressMsg").textContent = err.message;
+  } finally {
+    $("uploadSubmitBtn").disabled = false;
+  }
+};
+
+async function saveCatalog(tok) {
+  const url = "https://github.com" + USER + "/" + REPO + "/contents/apps.json";
+  let sha;
+  const chk = await fetch(url, { headers: { Authorization: "token " + tok } });
+  if (chk.ok) sha = (await chk.json()).sha;
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(apps, null, 2))));
+  await fetch(url, {
+    method: "PUT",
+    headers: { Authorization: "token " + tok, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "Update apps", content: b64, sha })
+  });
+}
+
+window.delApp = async (id) => {
+  const tok = localStorage.getItem(T_KEY);
+  if (!unlocked || !tok) return;
+  apps = apps.filter((a) => a.id !== id);
+  await saveCatalog(tok);
+  render();
+};
+
+function render() {
+  const list = apps.filter((a) =>
+    (cat === "All" || a.category === cat) &&
+    (a.name + a.format + a.description).toLowerCase().includes(q.toLowerCase())
+  );
+  $("appsGrid").innerHTML = list.length ? "" : '<div class="empty-state"><h3>No Apps or Games Published Yet</h3><p>Official releases by Ultraportak will appear here soon.</p></div>';
+  list.forEach((a) => {
+    const del = unlocked ? `<button class="admin-del-btn" onclick="delApp(${a.id})">✕</button>` : "";
+    $("appsGrid").innerHTML += `<div class="app-card"><div><div class="app-top"><div class="app-icon">${a.name[0].toUpperCase()}</div><div><div class="app-title">${a.name}</div><div class="meta-tags"><span class="tag format">${a.format}</span><span class="tag">${a.category}</span><span class="tag">${a.version}</span><span class="tag">${a.size}</span></div></div></div><p class="app-desc">${a.description}</p></div><div class="card-btns"><a href="${a.downloadUrl}" target="_blank" class="download-btn">Download ${a.format} (${a.size})</a>${del}</div></div>`;
+  });
+}
+
+document.querySelectorAll(".chip").forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+    c.classList.add("active");
+    cat = c.dataset.filter;
+    render();
+  };
+});
+
+$("searchInput").oninput = (e) => { q = e.target.value; render(); };
+
+fetch("apps.json?t=" + Date.now()).then((r) => (r.ok ? r.json() : [])).then((d) => { apps = d; render(); }).catch(() => render());
