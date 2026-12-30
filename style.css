@@ -30,6 +30,23 @@ body {
   width: 100%;
 }
 
+/* Top Creator Banner */
+.creator-banner {
+  background: linear-gradient(90deg, #071930, #005b99, #071930);
+  color: #e2e8f0;
+  text-align: center;
+  padding: 7px 12px;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid rgba(0, 180, 255, 0.4);
+}
+
+.creator-banner strong {
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
 /* Navbar */
 .navbar {
   background: rgba(10, 17, 30, 0.92);
@@ -108,7 +125,7 @@ body {
 /* Hero Section */
 .hero {
   text-align: center;
-  padding: 40px 0 26px;
+  padding: 36px 0 26px;
 }
 
 .hero-logo {
@@ -132,6 +149,19 @@ body {
   color: var(--neon);
   font-size: 12px;
   letter-spacing: 2px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+/* Upcoming App Stores Notice */
+.store-notice {
+  display: inline-block;
+  background: rgba(0, 180, 255, 0.12);
+  border: 1px solid rgba(0, 180, 255, 0.45);
+  color: #e0f2fe;
+  padding: 9px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   margin-bottom: 22px;
 }
